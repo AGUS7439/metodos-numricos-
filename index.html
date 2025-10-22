@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METODO DE SOLUCION CON METODO MINIMO</title>
+    <style>
+        /* --- ESTILOS GENERALES Y DISEÑO PROFESIONAL --- */
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+        h2 {
+            color: #28a745;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        /* --- ESTILOS DE ENTRADA Y CONTROL --- */
+        .input-group {
+            background-color: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        select, textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        textarea {
+            min-height: 120px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* --- ESTILOS DE TABLA Y RESULTADOS --- */
+        .table-container {
+            margin: 20px 0;
+            overflow-x: auto;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 12px 8px;
+            border: 1px solid #dee2e6;
+            min-width: 120px;
+            white-space: nowrap;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+            font-weight: 500;
+        }
+        .cost {
+            font-weight: bold;
+            color: #dc3545; /* Rojo para costos */
+        }
+        .allocation {
+            font-weight: bold;
+            color: #28a745; /* Verde para asignaciones */
+            display: block;
+            font-size: 0.95em;
+        }
+        .Fuente {
+            background-color: #fff3cd; /* Amarillo suave para Ficticio */
+        }
+        .selected-cell {
+            background-color: #ffc107; /* Amarillo fuerte para celda seleccionada */
+            font-weight: bold;
+            box-shadow: inset 0 0 0 3px #dc3545;
+        }
+        /* ESTILO PARA CELDAS CANCELADAS (Tachadas) */
+        .cancelled-cell {
+            background-color: #e9ecef !important; /* Gris claro para celdas canceladas */
+            text-decoration: line-through; /* La raya */
+            color: #6c757d; /* Texto atenuado */
+        }
+
+        .step-info {
+            background-color: #f1f8ff;
+            border-left: 5px solid #007bff;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+        .final-result {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .error-message {
+            color: #dc3545;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1> Metodos de Costos Minimo </h1>
+
+    <div class="input-group">
+        <label for="exercise-select">Seleccionar Ejercicio Predefinido:</label>
+        <select id="exercise-select" onchange="loadExercise()">
+            <option value="custom">-- Ingresar Datos Personalizados --</option>
+            <option value="problema2">Ejercicio 1 (Costo Mínimo: $2,490,000)</option>
+            <option value="ejemplo_A">Ejemplo 2 (3x4 Balanceado)</option>
+        </select>
+
+        <label for="costs-input">Matriz de Costos (Separar filas por nueva línea y columnas por coma o espacio):</label>
+        <textarea id="costs-input">6000, 1000, 500
+7500, 691, 780
+7600, 7000, 60</textarea>
+
+        <label for="supply-input">Oferta / Suministro (Separar por comas):</label>
+        <input type="text" id="supply-input" value="1500, 2000, 3000">
+
+        <label for="demand-input">Demanda (Separar por comas):</label>
+        <input type="text" id="demand-input" value="7000, 8000, 7000">
+
+        <button onclick="solveTransportation()">Resolver e probma</button>
+        <div id="error-output" class="error-message"></div>
+    </div>
+
+    <div id="results-section">
+        <h2>⚙️ Procedimiento y Asignación (Método del Costo Mínimo)</h2>
+        <div id="steps-output"></div>
+        <div id="final-cost-output"></div>
+    </div>
+
+</div>
+
+<script>
+    // --- 1. DEFINICIÓN DE EJERCICIOS ---
+    const EXERCISES = {
+        problema2: {
+            costs: `6000, 1000, 500\n7500, 691, 780\n7600, 7000, 60`,
+            supply: '1500, 2000, 3000',
+            demand: '7000, 8000, 7000'
+        },
+        ejemplo_A: {
+            costs: `10, 2, 20, 11\n12, 7, 9, 20\n4, 14, 16, 18`,
+            supply: '15, 25, 10',
+            demand: '5, 15, 15, 15'
+        }
+    };
+
+    // Etiquetas base para fuentes y destinos
+const FUENTES_LABELS_BASE = ["I", "II", "III"];
+const DESTINOS_LABELS_BASE = ["1", "2", "3"];
+
+// Variables para almacenar los datos originales ANTES del balanceo
+let originalSupply = [];
+let originalDemand = [];
+
+// Función para convertir a números romanos
+function numeroRomano(num) {
+    const romanos = [
+        ["M", 1000], ["CM", 900], ["D", 500], ["CD", 400],
+        ["C", 100], ["XC", 90], ["L", 50], ["XL", 40],
+        ["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]
+    ];
+    let resultado = "";
+    for (const [letra, valor] of romanos) {
+        while (num >= valor) {
+            resultado += letra;
+            num -= valor;
+        }
+    }
+    return resultado;
+}
+
+// Funciones para manejar las etiquetas Ficticias
+function getFuenteLabel(i, isFictitious) {
+    if (isFictitious) return `Fuente (${numeroRomano(i + 1)})`;
+    return FUENTES_LABELS_BASE[i] || `Ficticia ${numeroRomano(i + 1)}`;
+}
+
+function getDestinoLabel(j, isFictitious) {
+    if (isFictitious) return `Destino Ficticio (${j + 1})`;
+    return DESTINOS_LABELS_BASE[j] || `Destino ${j + 1}`;
+}
+
+    // --- 2. FUNCIONES DE UTILIDAD ---
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('es-MX', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 0
+        }).format(value);
+    }
+
+    function parseInput(costsText, supplyText, demandText) {
+        try {
+            const costs = costsText.trim().split('\n').map(row =>
+                row.trim().split(/[, ]+/).map(Number)
+            );
+            const supply = supplyText.split(',').map(s => Number(s.trim()));
+            const demand = demandText.split(',').map(d => Number(d.trim()));
+
+            if (costs.length !== supply.length || costs[0].length !== demand.length ||
+                costs.some(row => row.length !== demand.length) ||
+                costs.flat().some(isNaN) || supply.some(isNaN) || demand.some(isNaN)) {
+                throw new Error("Verifique la matriz de costos y que las dimensiones coincidan con la oferta y demanda.");
+            }
+
+            return { costs, supply, demand };
+        } catch (e) {
+            document.getElementById('error-output').innerText = `Error en la entrada de datos: ${e.message}`;
+            return null;
+        }
+    }
+
+    function loadExercise() {
+        const select = document.getElementById('exercise-select');
+        const key = select.value;
+
+        if (key !== 'custom') {
+            const data = EXERCISES[key];
+            document.getElementById('costs-input').value = data.costs;
+            document.getElementById('supply-input').value = data.supply;
+            document.getElementById('demand-input').value = data.demand;
+        }
+        document.getElementById('error-output').innerText = '';
+    }
+
+    // --- 3. FUNCIONES DE RENDERIZADO ---
+    function renderTable(costos, oferta, demanda, asignacion, titulo, selectedCell = null,
+        oferta_act = null, demanda_act = null, costosRestantes = null) {
+
+        const N_FUENTES = costos.length;
+        const N_DESTINOS = costos[0].length;
+        
+        // Determinamos si la última fila/columna es la Ficticia (comparando con el tamaño original)
+        const isLastRowFictitious = originalSupply.length > 0 && oferta.length > originalSupply.length && oferta.length === N_FUENTES;
+        const isLastColFictitious = originalDemand.length > 0 && demanda.length > originalDemand.length && demanda.length === N_DESTINOS;
+
+        let html = `<h4>${titulo}</h4><div class="table-container"><table><thead><tr><th>Fuente</th>`;
+        for (let j = 0; j < N_DESTINOS; j++) {
+            const isFictitious = isLastColFictitious && j === N_DESTINOS - 1;
+            let destino_label = getDestinoLabel(j, isFictitious);
+            html += `<th>${destino_label}</th>`;
+        }
+        html += `<th>Oferta</th></tr></thead><tbody>`;
+
+        for (let i = 0; i < N_FUENTES; i++) {
+            const isFictitious = isLastRowFictitious && i === N_FUENTES - 1;
+            const isExhausted = oferta_act && oferta_act[i] === 0;
+
+            let rowClass = isFictitious ? 'Fuente' : ''; // Usamos 'dummy' solo para el estilo de fondo
+            let oferta_val = oferta_act ? oferta_act[i] : oferta[i];
+            let oferta_display = isExhausted ? 'AGOTADA' : oferta_val.toLocaleString();
+            
+            let fuente_label = getFuenteLabel(i, isFictitious);
+
+            html += `<tr class="${rowClass}"><th>${fuente_label} (${oferta_display})</th>`;
+
+            for (let j = 0; j < N_DESTINOS; j++) {
+                const cost = costos[i][j];
+                const allocation = asignacion[i][j];
+                const isSelected = selectedCell && i === selectedCell.i && j === selectedCell.j;
+                const isCancelled = costosRestantes && costosRestantes[i][j] === Infinity; 
+
+                let cellClass = isSelected ? 'selected-cell' : '';
+                if (isCancelled && !isSelected) { 
+                    cellClass = 'cancelled-cell';
+                }
+                
+                let cellContent = `<span class="cost">${cost.toLocaleString()}</span>`;
+                if (allocation > 0) {
+                    cellContent += `<span class="allocation">Asig: ${allocation.toLocaleString()}</span>`;
+                } else if (isCancelled && !isSelected) { 
+                    cellContent += `<span style="font-size: 0.85em;">(Cancelada)</span>`;
+                }
+                
+                html += `<td class="${cellClass}">${cellContent}</td>`;
+            }
+            html += `<td>${oferta[i].toLocaleString()}</td></tr>`;
+        }
+
+        html += `<tr><th>Demanda</th>`;
+        for (let j = 0; j < N_DESTINOS; j++) {
+            let demanda_val = demanda_act ? demanda_act[j] : demanda[j];
+            let demanda_display = demanda_act && demanda_act[j] === 0 ? 'SATISFECHA' : demanda_val.toLocaleString();
+            html += `<td>${demanda_display}</td>`;
+        }
+        html += `<td></td></tr>`;
+        html += `</tbody></table></div>`;
+        return html;
+    }
+
+    // --- 4. LÓGICA DEL ALGORITMO LCM ---
+    function leastCostMethod(data) {
+        let { costs, supply, demand } = data;
+
+        const totalSupplyOriginal = supply.reduce((a, b) => a + b, 0);
+        const totalDemandOriginal = demand.reduce((a, b) => a + b, 0);
+
+        // Almacenar las dimensiones originales ANTES del balanceo
+        originalSupply = [...supply];
+        originalDemand = [...demand];
+
+        let originalCosts = costs.map(row => [...row]);
+
+        let N_FUENTES = costs.length;
+        let N_DESTINOS = costs[0].length;
+        let isRowFictitiousAdded = false;
+        let isColFictitiousAdded = false;
+
+        // --- PASO 0: Balanceo del Problema ---
+        let stepsHtml = `<div class="step-info"><strong>PASO 0: BALANCEO DEL PROBLEMA</strong>`;
+        stepsHtml += `<p><strong>Total Oferta:</strong> ${totalSupplyOriginal.toLocaleString()}</p>`;
+        stepsHtml += `<p><strong>Total Demanda:</strong> ${totalDemandOriginal.toLocaleString()}</p>`;
+
+        if (totalSupplyOriginal !== totalDemandOriginal) {
+            const deficit = Math.abs(totalDemandOriginal - totalSupplyOriginal);
+            if (totalSupplyOriginal < totalDemandOriginal) {
+                // Se agrega una FILA Ficticia
+                N_FUENTES += 1;
+                costs.push(Array(N_DESTINOS).fill(0));
+                supply.push(deficit);
+                isRowFictitiousAdded = true;
+                stepsHtml += `<p style="color:#dc3545;"><strong>Desbalance detectado:</strong> La oferta es menor que la demanda.</p>`;
+                // MENSAJE CORREGIDO para marcar las unidades
+                stepsHtml += `<p>➡ Se agrega una <strong>FILA Ficticia</strong> con ${deficit.toLocaleString()} para balancear.</p>`;
+            } else {
+                // Se agrega una COLUMNA Ficticia
+                N_DESTINOS += 1;
+                costs = costs.map(row => [...row, 0]);
+                demand.push(deficit);
+                isColFictitiousAdded = true;
+                stepsHtml += `<p style="color:#dc3545;"><strong>Desbalance detectado:</strong> La demanda es menor que la oferta.</p>`;
+                // MENSAJE CORREGIDO para marcar las unidades
+                stepsHtml += `<p>➡ Se agrega una <strong>COLUMNA Ficticia</strong> con ${deficit.toLocaleString()} **unidades** para balancear.</p>`;
+            }
+            // Actualizamos los arreglos de datos originales para la representación
+            originalCosts = costs.map(row => [...row]);
+            originalSupply = [...supply];
+            originalDemand = [...demand];
+        } else {
+            stepsHtml += `<p style="color:#28a745;"><strong>El problema está balanceado</strong>. No se requiere balanceo.</p>`;
+        }
+        
+        stepsHtml += renderTable(originalCosts, originalSupply, originalDemand,
+            Array(N_FUENTES).fill(0).map(() => Array(N_DESTINOS).fill(0)),
+            "Tabla de Costos después del Balanceo");
+        stepsHtml += `</div>`;
+
+        // --- Inicio del Método del Costo Mínimo ---
+        let ofertaRestante = [...originalSupply];
+        let demandaRestante = [...originalDemand];
+        let asignacion = Array(N_FUENTES).fill(0).map(() => Array(N_DESTINOS).fill(0));
+        let costosRestantes = originalCosts.map(row => [...row]); // Para el tracking de cancelación (Infinity)
+
+        let paso = 1;
+        let totalCost = 0;
+        let finalAllocationDetails = []; 
+
+        while (ofertaRestante.some(o => o > 0) && demandaRestante.some(d => d > 0)) {
+            let minCost = Infinity;
+            let min_i = -1;
+            let min_j = -1;
+
+            // Encontrar el costo mínimo no cancelado
+            for (let i = 0; i < N_FUENTES; i++) {
+                for (let j = 0; j < N_DESTINOS; j++) {
+                    if (ofertaRestante[i] > 0 && demandaRestante[j] > 0 && costosRestantes[i][j] < minCost) {
+                        minCost = costosRestantes[i][j];
+                        min_i = i;
+                        min_j = j;
+                    }
+                }
+            }
+
+            if (min_i === -1) break;
+
+            const cantidadAsignada = Math.min(ofertaRestante[min_i], demandaRestante[min_j]);
+            
+            const isFteFictitious = isRowFictitiousAdded && min_i === N_FUENTES - 1;
+            const isDestFictitious = isColFictitiousAdded && min_j === N_DESTINOS - 1;
+
+            let currentSourceLabel = getFuenteLabel(min_i, isFteFictitious);
+            let currentDestLabel = min_j + 1;
+
+
+            stepsHtml += `<div class="step-info"><strong>PASO ${paso}:</strong>`;
+            stepsHtml += `<p><strong>SELECCIÓN:</strong> Mínimo Costo ${minCost.toLocaleString()} en celda ${currentSourceLabel} D${currentDestLabel}.</p>`;
+            stepsHtml += `<p><strong>ASIGNACIÓN:</strong> min(Oferta Restante: ${ofertaRestante[min_i].toLocaleString()}, Demanda Restante: ${demandaRestante[min_j].toLocaleString()}) = <strong>${cantidadAsignada.toLocaleString()}</strong></p></div>`;
+
+            // Clonar la asignación actual antes de aplicar el movimiento y las exclusiones
+            const currentAssignmentForTable = asignacion.map(row => [...row]); 
+            currentAssignmentForTable[min_i][min_j] = cantidadAsignada; 
+
+            // Renderizamos el estado actual
+            stepsHtml += renderTable(originalCosts, originalSupply, originalDemand, currentAssignmentForTable,
+                `Estado de la Asignación (Paso ${paso})`,
+                { i: min_i, j: min_j }, ofertaRestante, demandaRestante, costosRestantes); 
+
+            // Aplicar la asignación y cálculo
+            asignacion[min_i][min_j] = cantidadAsignada;
+            const stepCost = originalCosts[min_i][min_j] * cantidadAsignada;
+            totalCost += stepCost;
+            
+            // Guardar todos los datos de la asignación para el resumen
+            finalAllocationDetails.push({
+                source: currentSourceLabel,
+                dest: currentDestLabel,
+                units: cantidadAsignada,
+                costPerUnit: originalCosts[min_i][min_j],
+                totalCost: stepCost
+            });
+
+
+            ofertaRestante[min_i] -= cantidadAsignada;
+            demandaRestante[min_j] -= cantidadAsignada;
+
+            let exclusion_msg = '';
+            // Exclusión de celdas (cancelación)
+            if (ofertaRestante[min_i] === 0) {
+                // Cancela toda la fila (Fuente agotada)
+                for(let j = 0; j < N_DESTINOS; j++) costosRestantes[min_i][j] = Infinity;
+                exclusion_msg += `Fuente ${currentSourceLabel} agotada. `;
+            }
+            if (demandaRestante[min_j] === 0) {
+                // Cancela toda la columna (Destino satisfecho)
+                for (let i = 0; i < N_FUENTES; i++) costosRestantes[i][min_j] = Infinity;
+                exclusion_msg += `Destino ${currentDestLabel} satisfecho.`;
+            }
+
+            stepsHtml += `<p style="margin-left: 15px; font-weight: bold; color: #dc3545;">* Exclusión: ${exclusion_msg} *</p>`;
+            paso++;
+        }
+        
+        // --- Renderizar Resumen de la Asignación Final (SUMA) ---
+        let summaryHtml = `<h2>Resumen de la Asignación Final</h2>`;
+        summaryHtml += `<div class="table-container"><table><thead><tr><th>Ruta (Fuente-Destino)</th><th>Unidades Asignadas</th><th>Costo Unitario</th><th>Costo Total de la Ruta</th></tr></thead><tbody>`;
+        
+        // Iteramos sobre todos los detalles almacenados
+        finalAllocationDetails.forEach(detail => {
+            summaryHtml += `<tr>
+                <td>${detail.source} - D${detail.dest}</td>
+                <td>${detail.units.toLocaleString()}</td>
+                <td>${formatCurrency(detail.costPerUnit)}</td>
+                <td class="cost">${formatCurrency(detail.totalCost)}</td>
+            </tr>`;
+        });
+
+        // Fila de la suma total
+        summaryHtml += `<tr>
+            <td colspan="3" style="text-align: right; font-weight: bold;">COSTO TOTAL </td>
+            <td class="final-result" style="color: #155724; background-color: #d4edda; font-weight: bold;">${formatCurrency(totalCost)}</td>
+        </tr>`;
+        summaryHtml += `</tbody></table></div>`;
+
+
+        const finalTable = renderTable(originalCosts, originalSupply, originalDemand, asignacion, "Asignación Final (LCM)");
+
+        // Combinar pasos, tabla final y resumen
+        document.getElementById('steps-output').innerHTML = stepsHtml + finalTable + summaryHtml;
+        document.getElementById('final-cost-output').innerHTML = `<div class="final-result">COSTO TOTAL MÍNIMO : ${formatCurrency(totalCost)}</div>`;
+    }
+
+    // --- 5. FUNCIÓN PRINCIPAL ---
+    function solveTransportation() {
+        document.getElementById('error-output').innerText = '';
+        document.getElementById('steps-output').innerHTML = '';
+        document.getElementById('final-cost-output').innerHTML = '';
+
+        const costsText = document.getElementById('costs-input').value;
+        const supplyText = document.getElementById('supply-input').value;
+        const demandText = document.getElementById('demand-input').value;
+
+        const parsedData = parseInput(costsText, supplyText, demandText);
+
+        if (parsedData) {
+            leastCostMethod(parsedData);
+        }
+    }
+</script>
+
+</body>
+</html>
